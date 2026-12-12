@@ -55,6 +55,12 @@ language sql security definer set search_path = public stable as $$
   select exists (select 1 from public.profiles where id = auth.uid() and role = any(r) and active)
 $$;
 
+-- Table privileges for logged-in users (RLS policies below decide which rows).
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.businesses, public.payments to authenticated;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.has_role(text[]) to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.businesses enable row level security;
 alter table public.payments enable row level security;
