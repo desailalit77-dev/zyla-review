@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getMe, can } from '../lib/auth';
 import Nav from './nav';
+import Kanban from '../components/Kanban';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +36,9 @@ export default async function Dashboard({ searchParams }) {
         <div className="tabs">
           {TABS.map(([k, l]) => <Link key={k} href={'/?tab=' + k} className={tab === k ? 'on' : ''}>{l} ({all.filter(FILTER[k]).length})</Link>)}
         </div>
+        {tab === 'trial' ? (
+          <Kanban items={list} canMove={can(me, 'all') || can(me, 'edit') || can(me, 'payment')} canDelete={can(me, 'all')} canPay={can(me, 'all') || can(me, 'payment')} baseUrl={process.env.NEXT_PUBLIC_BASE_URL || ''} />
+        ) : (<>
         {list.length === 0 && <div className="panel mu">No businesses here yet.</div>}
         <div className="grid">
           {list.map((b) => (
@@ -47,6 +51,7 @@ export default async function Dashboard({ searchParams }) {
             </div>
           ))}
         </div>
+        </>)}
       </main>
     </>
   );
