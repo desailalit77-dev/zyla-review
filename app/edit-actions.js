@@ -65,8 +65,9 @@ export async function saveEdit(id, E) {
   patch.settings = settings; patch.profile = profile;
   // Visibility was already checked by the select above (RLS). Plan and notes are also editable by Accounts/Delivery,
   // who are not the owner, so the write itself uses the server-side client.
-  const { error } = await admin.from('businesses').update(patch).eq('id', id);
+  const { data: done, error } = await admin.from('businesses').update(patch).eq('id', id).select('id').maybeSingle();
   if (error) return { error: error.message };
+  if (!done) return { error: 'Nothing was updated. The business could not be found.' };
   revalidatePath('/'); revalidatePath('/businesses/' + id + '/edit');
   return { ok: true, slug: patch.slug || cur.slug };
 }

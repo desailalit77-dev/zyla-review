@@ -35,7 +35,6 @@ export default function EditForm({ initial, tabs, startTab, baseUrl, googleOn, c
     setBusy(true); const r = await saveEdit(E.id, E); setBusy(false);
     if (r?.error) return say(r.error);
     say('Changes saved'); router.refresh();
-    setTimeout(() => router.push('/'), 700);
   }
   function pickLogo(e) {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -96,7 +95,7 @@ export default function EditForm({ initial, tabs, startTab, baseUrl, googleOn, c
         {E.logo_url ? <img alt="" src={E.logo_url} style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'contain', background: '#fff', border: '1px solid var(--line)' }} /> : <div className="llogo" style={{ width: 36, height: 36, background: 'var(--pri)' }}>{initial.name[0]}</div>}
         <div><b style={{ fontSize: 16 }}>Edit business</b><div style={{ color: 'var(--pri)', fontSize: 12 }}>{initial.name}</div></div>
       </div>
-      <div className="tabs" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={'tbtn' + (tab === k ? ' on' : '')} onClick={() => setTab(k)}>{l}</button>)}</div>
+      <div className="tabs" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={'tbtn' + (tab === k ? ' on' : '')} onClick={() => { setTab(k); try { history.replaceState(null, '', '?tab=' + k); } catch (e) {} }}>{l}</button>)}</div>
       <div className="panel" style={{ maxWidth: 720, overflow: 'visible' }}>
         {tab === 'details' && <>
           <h3 style={{ margin: 0 }}>Business details</h3>

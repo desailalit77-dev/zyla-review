@@ -26,7 +26,7 @@ export default async function EditPage({ params, searchParams }) {
   return (
     <>
       <Nav me={me} active="dash" />
-      <main><EditForm initial={initial} tabs={tabs} startTab={searchParams?.tab} baseUrl={process.env.NEXT_PUBLIC_BASE_URL || ''} googleOn={!!process.env.GOOGLE_MAPS_API_KEY} canCreate={can(me, 'create') || can(me, 'edit')} /></main>
+      <main><EditForm key={JSON.stringify(initial)} initial={initial} tabs={tabs} startTab={searchParams?.tab} baseUrl={process.env.NEXT_PUBLIC_BASE_URL || ''} googleOn={!!process.env.GOOGLE_MAPS_API_KEY} canCreate={can(me, 'create') || can(me, 'edit')} /></main>
     </>
   );
 }
