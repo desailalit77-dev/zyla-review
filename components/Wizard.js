@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveBusiness, uploadLogo, removeLogo } from '../app/wizard-actions';
 import { qrDots, downloadSticker } from '../lib/sticker';
+import { fillTemplate, DEMO_DEF } from '../lib/templates';
 
 const STEPS = ['Business info', 'Save', 'Upload logo', 'Confirm'];
 
@@ -10,14 +11,14 @@ function links(base, b) {
   const review = base + '/' + b.slug, card = base + '/' + b.slug + '/card', catalog = base + '/catalog/' + b.slug;
   return { review, card, catalog, main: b.mode === 'catalog' ? catalog : b.mode === 'card' ? card : review };
 }
-function shareMsg(base, b) {
+function shareMsg(base, b, tpl, name) {
   const l = links(base, b);
   if (b.mode === 'catalog') return 'Catalog demo :- ' + l.catalog;
   if (b.mode === 'card') return 'Digital card demo :- ' + l.card + '\n\nCatalog demo :- ' + l.catalog;
-  return 'AI review demo :- ' + l.review + '\n\nDigital card + AI review demo :- ' + l.card + '\n\nCatalog demo :- ' + l.catalog;
+  return fillTemplate(tpl || DEMO_DEF, { name, review: l.review, card: l.card, catalog: l.catalog });
 }
 
-export default function Wizard({ baseUrl, googleOn }) {
+export default function Wizard({ baseUrl, googleOn, demoTemplate }) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [mode, setMode] = useState('');
@@ -112,7 +113,7 @@ export default function Wizard({ baseUrl, googleOn }) {
   async function delLogo() { await removeLogo(biz.id); setLogo(''); }
 
   const L = biz ? links(baseUrl, { ...biz, mode: mode || 'review' }) : null;
-  const msg = biz ? shareMsg(baseUrl, { ...biz, mode: mode || 'review' }) : '';
+  const msg = biz ? shareMsg(baseUrl, { ...biz, mode: mode || 'review' }, demoTemplate, name) : '';
   useEffect(() => {
     if (step === 4 && qrRef.current && L) { try { qrDots(qrRef.current.getContext('2d'), L.main, 0, 0, 360); } catch (e) {} }
   }, [step]); // eslint-disable-line

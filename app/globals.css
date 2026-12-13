@@ -104,3 +104,7 @@ a.btn{text-decoration:none;text-align:center}
 .swk{width:34px;height:20px;border-radius:999px;background:var(--line);position:relative;flex:none}.swk:after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}.swk.on{background:var(--pri)}.swk.on:after{left:16px}
 .kwc{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:5px 12px;margin:0 6px 8px 0;font-size:13px;cursor:grab}
 .kwc button{border:0;background:none;color:var(--mu);cursor:pointer;padding:0}
+.avatar{width:34px;height:34px;border-radius:50%;border:0;background:var(--soft);color:var(--pri);font-weight:700;cursor:pointer}
+.flt{display:grid;grid-template-columns:2fr repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.dlv{display:flex;align-items:center;gap:10px;font-size:13px}.dlv select,.own select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 6px;color:var(--tx)}
+.own{font-size:13px;color:var(--mu)}

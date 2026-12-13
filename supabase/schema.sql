@@ -103,3 +103,9 @@ insert into storage.buckets (id, name, public) values ('logos', 'logos', true) o
 -- ===== Edit business page (run this block once on an existing project) =====
 alter table public.businesses add column if not exists awb text;
 alter table public.businesses add column if not exists amount_note text;
+
+-- ===== WhatsApp settings per employee (run this block once on an existing project) =====
+alter table public.profiles add column if not exists wa_enabled boolean not null default false;
+alter table public.profiles add column if not exists wa_number text;
+alter table public.profiles add column if not exists wa_demo text;
+alter table public.profiles add column if not exists wa_up text;

@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getMe, can, ROLE_PERMS } from '../../lib/auth';
 import { supabaseAdmin } from '../../lib/supabase/admin';
+import { toggleWhatsApp } from '../misc-actions';
 import Nav from '../nav';
 
 async function createEmployee(formData) {
@@ -59,14 +60,15 @@ export default async function Employees({ searchParams }) {
         </form>
         <div className="panel" style={{ overflowX: 'auto' }}>
           <table>
-            <thead><tr><th>Employee</th><th>Email</th><th>Role</th><th>Businesses</th><th>Access</th></tr></thead>
+            <thead><tr><th>Employee</th><th>Email</th><th>Role</th><th>Businesses</th><th>WhatsApp</th><th>Access</th></tr></thead>
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
                   <td>{u.name}</td><td>{u.email}</td><td>{u.role}</td>
                   <td>{biz.filter((b) => b.owner === u.id).length}</td>
+                  <td>{u.role === 'admin' || u.wa_enabled ? 'On' : 'Off'}</td>
                   <td>{u.id === me.id ? 'Owner' : (
-                    <form action={toggle}><input type="hidden" name="id" value={u.id} /><button className="btn ghost">{u.active ? 'Turn off' : 'Turn on'}</button></form>
+                    <div style={{ display: 'flex', gap: 6 }}><form action={toggle}><input type="hidden" name="id" value={u.id} /><button className="btn ghost sm">{u.active ? 'Turn off' : 'Turn on'}</button></form><form action={toggleWhatsApp.bind(null, u.id)}><button className="btn ghost sm">{u.wa_enabled ? 'WhatsApp off' : 'WhatsApp on'}</button></form></div>
                   )}</td>
                 </tr>
               ))}

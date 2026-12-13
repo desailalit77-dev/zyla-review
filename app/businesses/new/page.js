@@ -9,7 +9,7 @@ export default async function NewBusiness() {
   return (
     <>
       <Nav me={me} active="dash" />
-      <main><Wizard baseUrl={process.env.NEXT_PUBLIC_BASE_URL || ''} googleOn={!!process.env.GOOGLE_MAPS_API_KEY} /></main>
+      <main><Wizard baseUrl={process.env.NEXT_PUBLIC_BASE_URL || ''} googleOn={!!process.env.GOOGLE_MAPS_API_KEY} demoTemplate={me.wa_demo ?? undefined} /></main>
     </>
   );
 }
