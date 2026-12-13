@@ -68,7 +68,7 @@ export default function CardPage({ b, host }) {
           <div style={{ background: '#fde8ef', color: '#b0124f', borderRadius: 999, textAlign: 'center', padding: '10px 6px', fontSize: 15 }}>🕓 {p.hrs}</div>
           <div className="cdg">
             <Item ico={Ico.contact} label="Save Contact" onClick={saveContact} />
-            <Item ico={Ico.review} label="Review Us" href={'/' + b.slug} />
+            <Item ico={Ico.review} label="Review Us" href={'/' + b.slug + '?view=review'} />
             <Item ico={Ico.pay} label="Pay Now" href={upi} />
             <Item ico={Ico.ig} label="Instagram" href={normUrl(p.ig)} />
             <Item ico={Ico.fb} label="Facebook" href={normUrl(p.fb)} />
