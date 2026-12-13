@@ -61,6 +61,12 @@ grant select, insert, update, delete on public.profiles, public.businesses, publ
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.has_role(text[]) to authenticated;
 
+-- Server-side (service role) access used by admin actions: employees, uploads, payments.
+grant usage on schema public to service_role;
+grant all on public.profiles, public.businesses, public.payments to service_role;
+grant execute on function public.is_admin() to service_role;
+grant execute on function public.has_role(text[]) to service_role;
+
 alter table public.profiles enable row level security;
 alter table public.businesses enable row level security;
 alter table public.payments enable row level security;
