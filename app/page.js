@@ -48,6 +48,7 @@ export default async function Dashboard({ searchParams }) {
               <div>{b.mobile}</div>
               <div><span className="tag">{b.status}</span> <span className="tag">{STAGES[b.delivery_stage]}</span></div>
               <small>Expires {b.expires_at}</small>
+              <div><Link className="btn ghost sm" href={'/businesses/' + b.id + '/edit'}>Edit</Link> <a className="btn ghost sm" href={'/' + b.slug} target="_blank" rel="noopener noreferrer">Open page</a></div>
             </div>
           ))}
         </div>

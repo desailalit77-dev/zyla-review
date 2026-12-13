@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { setLead, saveNote, deleteBusiness, upgradePlan } from '../app/actions';
 import { PLANS, PARTNER_DISCOUNT, quote } from '../lib/plans';
 
@@ -18,6 +19,7 @@ export default function Kanban({ items, canMove, canDelete, canPay, baseUrl }) {
   const [modal, setModal] = useState(null); // {type, b}
   const [toast, setToast] = useState('');
   const [, start] = useTransition();
+  const router = useRouter();
   useEffect(() => setList(items), [items]);
   useEffect(() => setToday(day(new Date())), []);
 
@@ -65,6 +67,7 @@ export default function Kanban({ items, canMove, canDelete, canPay, baseUrl }) {
                       <div className="lmeta"><span className="mu">{fmt(new Date(b.created_at))}</span><span className="tag">{b.category.split(',')[0]}</span></div>
                       <div className="lf">
                         <button className="btn ghost sm" onClick={() => copy(baseUrl + '/r/' + b.slug, 'Review link copied')}>Copy URL</button>
+                        <button className="btn ghost sm" aria-label="Edit business" onClick={() => router.push('/businesses/' + b.id + '/edit')}>✎</button>
                         <Menu b={b} canMove={canMove} canPay={canPay} canDelete={canDelete} onNote={() => setModal({ type: 'note', b })} onUp={() => setModal({ type: 'up', b })} onNot={() => move(b.id, 'not')} onDel={() => setModal({ type: 'del', b })} />
                         {canMove && <button className="btn sm" style={{ marginLeft: 'auto' }} onClick={() => next(b)}>{b.lead === 'int' ? 'Upgrade ›' : b.lead === 'not' ? 'Reopen' : 'Next ›'}</button>}
                       </div>

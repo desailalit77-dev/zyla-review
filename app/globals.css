@@ -98,3 +98,9 @@ a.btn{text-decoration:none;text-align:center}
 .ci .im{width:84px;height:84px;border-radius:12px;background:#f1f1f3;display:grid;place-items:center;font-size:26px;color:#9ca3af;flex:none}
 .cadd{border:1px solid #d9d6ea;background:#fff;color:#1b1830;border-radius:8px;padding:6px 14px;font-weight:700;font-size:12px;margin-top:6px;cursor:pointer}
 .cback{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:4px 10px}
+.el{display:block;font-weight:600;font-size:13px;margin:18px 0 6px}
+.tabs .tbtn{border:0;background:none;padding:8px 14px;border-radius:10px;font-weight:600;color:var(--mu);cursor:pointer;font-family:inherit;font-size:14px}.tabs .tbtn.on{background:var(--pri);color:#fff}
+.swr{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.swk{width:34px;height:20px;border-radius:999px;background:var(--line);position:relative;flex:none}.swk:after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}.swk.on{background:var(--pri)}.swk.on:after{left:16px}
+.kwc{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:5px 12px;margin:0 6px 8px 0;font-size:13px;cursor:grab}
+.kwc button{border:0;background:none;color:var(--mu);cursor:pointer;padding:0}

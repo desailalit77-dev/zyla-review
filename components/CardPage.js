@@ -59,6 +59,7 @@ export default function CardPage({ b, host }) {
           <div style={{ minWidth: 0 }}>
             <div style={{ fontWeight: 700, fontSize: 24, lineHeight: 1.15, wordBreak: 'break-word' }}>{b.name}</div>
             <div style={{ fontSize: 12, letterSpacing: '.04em', opacity: 0.85, marginTop: 6 }}>{cat}</div>
+            {b.hl && <div style={{ fontSize: 14, opacity: 0.95, marginTop: 6 }}>{b.hl}</div>}
             {p.addr && <div style={{ fontSize: 13, marginTop: 8, display: 'flex', gap: 6 }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" style={{ flex: 'none', marginTop: 2 }}><path d="M12 21s7-6.500 7-12a7 7 0 10-14 0c0 5.500 7 12 7 12z" /><circle cx="12" cy="9" r="2.500" /></svg><span>{p.addr}</span></div>}
           </div>
         </div>
