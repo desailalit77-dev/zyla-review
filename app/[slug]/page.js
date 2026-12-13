@@ -3,6 +3,8 @@ import { getPublicBiz } from '../../lib/public-data';
 import PublicReview from '../../components/PublicReview';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
 const host = () => { try { return new URL(process.env.NEXT_PUBLIC_BASE_URL).host; } catch (e) { return 'review.zyladigital.in'; } };
 
 export async function generateMetadata({ params }) { const b = await getPublicBiz(params.slug); return { title: 'Review ' + b.name }; }

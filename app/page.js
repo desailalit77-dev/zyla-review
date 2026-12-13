@@ -4,6 +4,8 @@ import Nav from './nav';
 import Kanban from '../components/Kanban';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
 
 const TABS = [['active', 'Active'], ['delivery', 'Delivery status'], ['trial', 'Free trial'], ['trialexp', 'Trial expired'], ['renewal', 'Renewal due'], ['paidexp', 'Paid expired'], ['inactive', 'Inactive']];
 const FILTER = {

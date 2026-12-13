@@ -9,7 +9,7 @@ function parse(cat) {
 const inr = (n) => '₹' + n.toLocaleString('en-IN');
 
 export default function CatalogPage({ b, host }) {
-  const p = b.prof, items = parse(p.cat), dark = `hsl(${hue(b.name)} 55% 17%)`;
+  const p = b.prof, items = parse(p.cat), dark = p.color || '#2878b9';
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
   const [cart, setCart] = useState({});
