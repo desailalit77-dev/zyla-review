@@ -11,6 +11,7 @@ export default function PublicReview({ b, host, aiOn }) {
   const [sel, setSel] = useState([]);
   const [more, setMore] = useState(false);
   const [v, setV] = useState(0);
+  useEffect(() => { setV(Math.floor(Math.random() * 1000)); }, []); // each visitor starts on a different draft
   const [edit, setEdit] = useState(false);
   const [custom, setCustom] = useState(null); // user-edited text
   const [toast, setToast] = useState('');
@@ -35,7 +36,7 @@ export default function PublicReview({ b, host, aiOn }) {
   }, [aiKey, aiOn, custom]); // eslint-disable-line
   const draft = aiOn && ai.key === aiKey && ai.text ? ai.text : tplDraft;
   const txt = custom ?? draft;
-  const reset = () => { setCustom(null); setEdit(false); setV(0); };
+  const reset = () => { setCustom(null); setEdit(false); setV(Math.floor(Math.random() * 1000)); };
   const say = (t) => { setToast(t); clearTimeout(say.t); say.t = setTimeout(() => setToast(''), 2400); };
   const shown = more || rs.all ? all.length : Math.min(5, all.length);
   const bg = rs.bg && !/\.(mp4|webm)(\?|$)/i.test(rs.bg) ? normUrl(rs.bg) : '';
