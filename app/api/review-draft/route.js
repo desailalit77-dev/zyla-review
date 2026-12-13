@@ -32,7 +32,7 @@ export async function POST(req) {
     `Write a starting draft of a Google review that a customer can edit before posting.`,
     `Business: ${b.name} (${b.category}).`,
     `The customer chose a rating of ${stars} out of 5, so the tone must be ${tone}.`,
-    services.length ? `The customer said these were relevant to their visit: ${services.join(', ')}. Mention only these.` : `The customer did not pick any specific service, so keep it general.`,
+    services.length ? `The customer selected these keywords as relevant to their visit: ${services.join(', ')}. Build the review around them and mention every one of them naturally, keeping the keyword wording. Mention nothing else specific.` : `The customer did not pick any specific service, so keep it general.`,
     `Language: ${LANG[lang]}. Length: ${LEN[rs.len] ? LEN[rs.len] : len}.`,
     `Rules: first person, natural and simple. Do not invent any facts: no staff names, prices, dates, discounts, product details or events. Do not claim anything the customer did not choose. No hashtags, no emojis, no quotation marks, no title. Output only the review text.`,
   ].join('\n');
