@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { getBaseUrl } from '../../../../lib/base-url';
 import { getMe, can } from '../../../../lib/auth';
 import { tabsFor, RS_DEF } from '../../../../lib/edit-config';
 import Nav from '../../../nav';
@@ -28,7 +29,7 @@ export default async function EditPage({ params, searchParams }) {
   return (
     <>
       <Nav me={me} active="dash" />
-      <main><EditForm key={JSON.stringify(initial)} initial={initial} tabs={tabs} startTab={searchParams?.tab} baseUrl={process.env.NEXT_PUBLIC_BASE_URL || ''} googleOn={!!process.env.GOOGLE_MAPS_API_KEY} canCreate={can(me, 'create') || can(me, 'edit')} /></main>
+      <main><EditForm key={JSON.stringify(initial)} initial={initial} tabs={tabs} startTab={searchParams?.tab} baseUrl={getBaseUrl()} googleOn={!!process.env.GOOGLE_MAPS_API_KEY} canCreate={can(me, 'create') || can(me, 'edit')} /></main>
     </>
   );
 }

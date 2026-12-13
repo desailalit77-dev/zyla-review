@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { getBaseUrl } from '../../../lib/base-url';
 import { getMe, can } from '../../../lib/auth';
 import Nav from '../../nav';
 import Wizard from '../../../components/Wizard';
@@ -9,7 +10,7 @@ export default async function NewBusiness() {
   return (
     <>
       <Nav me={me} active="dash" />
-      <main><Wizard baseUrl={process.env.NEXT_PUBLIC_BASE_URL || ''} googleOn={!!process.env.GOOGLE_MAPS_API_KEY} demoTemplate={me.wa_demo ?? undefined} /></main>
+      <main><Wizard baseUrl={getBaseUrl()} googleOn={!!process.env.GOOGLE_MAPS_API_KEY} demoTemplate={me.wa_demo ?? undefined} /></main>
     </>
   );
 }

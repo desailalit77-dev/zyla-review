@@ -67,7 +67,7 @@ export default function Kanban({ items, canMove, canDelete, canPay, baseUrl, raz
                       <div className="mobrow"><span>{mob(b.mobile)}</span><button aria-label="Copy mobile number" onClick={() => copy(b.mobile, 'Number copied')}>Copy</button></div>
                       <div className="lmeta"><span className="mu">{fmt(new Date(b.created_at))}</span><span className="tag">{b.category.split(',')[0]}</span></div>
                       <div className="lf">
-                        <button className="btn ghost sm" onClick={() => copy(baseUrl + '/r/' + b.slug, 'Review link copied')}>Copy URL</button>
+                        <button className="btn ghost sm" onClick={() => copy(baseUrl + '/' + b.slug, 'Review link copied')}>Copy URL</button>
                         <button className="btn ghost sm" aria-label="Edit business" onClick={() => router.push('/businesses/' + b.id + '/edit')}>✎</button>
                         <Menu b={b} canMove={canMove} canPay={canPay} canDelete={canDelete} onNote={() => setModal({ type: 'note', b })} onUp={() => setModal({ type: 'up', b })} onNot={() => move(b.id, 'not')} onDel={() => setModal({ type: 'del', b })} />
                         {canMove && <button className="btn sm" style={{ marginLeft: 'auto' }} onClick={() => next(b)}>{b.lead === 'int' ? 'Upgrade ›' : b.lead === 'not' ? 'Reopen' : 'Next ›'}</button>}

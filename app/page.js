@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getBaseUrl } from '../lib/base-url';
 import { Suspense } from 'react';
 import { getMe, can } from '../lib/auth';
 import Nav from './nav';
@@ -64,7 +65,7 @@ export default async function Dashboard({ searchParams }) {
           {TABS.map(([k, l]) => <Link key={k} href={keep(k)} className={tab === k ? 'on' : ''}>{l} ({all.filter(FILTER[k]).length})</Link>)}
         </div>
         {tab === 'trial' ? (
-          <Kanban items={list} canMove={admin || can(me, 'edit') || can(me, 'payment')} canDelete={admin} canPay={admin || can(me, 'payment')} baseUrl={process.env.NEXT_PUBLIC_BASE_URL || ''} razorpayOn={!!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET)} />
+          <Kanban items={list} canMove={admin || can(me, 'edit') || can(me, 'payment')} canDelete={admin} canPay={admin || can(me, 'payment')} baseUrl={getBaseUrl()} razorpayOn={!!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET)} />
         ) : (<>
           {list.length === 0 && <div className="panel mu">No businesses here yet.</div>}
           <div className="grid">
