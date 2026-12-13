@@ -69,7 +69,8 @@ export default function Wizard({ baseUrl, googleOn, demoTemplate }) {
     else if (e.key === 'Enter' && si > -1) { pick(sg[si]); e.preventDefault(); }
     else if (e.key === 'Escape') setSg([]);
   }
-  const useId = () => { const p = pin.trim(); if (p.length < 10) return say('Paste a valid Google Place ID'); setPid(p); say('Place ID linked'); };
+  const okId = (v) => /^[A-Za-z0-9_-]{20,200}$/.test(v);
+  const useId = () => { const p = pin.trim(); if (!okId(p)) return say('That does not look like a Google Place ID (it usually starts with ChIJ)'); setPid(p); say('Place ID linked'); };
   const togType = (t) => setTypes((a) => a.includes(t) ? a.filter((x) => x !== t) : a.length < 3 ? [...a, t] : (say('You can add up to 3 types'), a));
   const addType = () => {
     const v = newType.trim(); if (!v) return;
@@ -81,11 +82,13 @@ export default function Wizard({ baseUrl, googleOn, demoTemplate }) {
   async function next() {
     if (step === 1) {
       if (!name.trim()) return say('Enter the business name');
-      if (!mode && !pid) return say(googleOn ? 'Search your business on Google, or paste the Google Place ID' : 'Paste the Google Place ID and tap Use ID');
+      let pidNow = pid;
+      if (!pidNow && pin.trim()) { if (!okId(pin.trim())) return say('That does not look like a Google Place ID (it usually starts with ChIJ)'); pidNow = pin.trim(); setPid(pidNow); }
+      if (!mode && !pidNow) return say(googleOn ? 'Search your business on Google, or paste the Google Place ID' : 'Paste the Google Place ID and tap Use ID');
       if (!types.length) return say('Add at least one business type');
       if (mob.replace(/\D/g, '').length < 10) return say('Enter a 10-digit mobile number');
       setStep(2); window.scrollTo(0, 0);
-      const r = await saveBusiness({ id: biz?.id, name, mobile: mob, types, mode: mode || 'review', pid, address });
+      const r = await saveBusiness({ id: biz?.id, name, mobile: mob, types, mode: mode || 'review', pid: pidNow, address });
       if (r.error) { say(r.error); setStep(1); return; }
       setBiz({ id: r.id, slug: r.slug }); setStep(3);
     } else if (step === 3) { setStep(4); window.scrollTo(0, 0); }
@@ -142,7 +145,7 @@ export default function Wizard({ baseUrl, googleOn, demoTemplate }) {
           <div style={{ position: 'relative' }}>
             <input id="wQ" className="field" autoComplete="off" placeholder={googleOn ? 'Search your business on Google...' : 'Google search is not set up yet'} disabled={!googleOn} value={q} onChange={(e) => onSearch(e.target.value)} onKeyDown={onKey} />
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-              <input className="field" placeholder="Paste Google Place ID" aria-label="Google Place ID" value={pin} onChange={(e) => setPin(e.target.value)} />
+              <input className="field" placeholder="Paste Google Place ID" aria-label="Google Place ID" value={pin} onChange={(e) => { setPin(e.target.value); if (pid) setPid(''); }} onKeyDown={(e) => e.key === 'Enter' && useId()} />
               <button className="btn ghost" onClick={useId}>Use ID</button>
             </div>
             {sg.length > 0 && <div className="sg" role="listbox">{sg.map((p, i) => (

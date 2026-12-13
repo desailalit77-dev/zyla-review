@@ -12,7 +12,9 @@ export async function saveBusiness(d) {
   const mobile = String(d.mobile || '').replace(/\D/g, '').slice(-10);
   const types = (Array.isArray(d.types) ? d.types : []).map((t) => String(t).trim().slice(0, 40)).filter(Boolean).slice(0, 3);
   const mode = ['review', 'card', 'catalog'].includes(d.mode) ? d.mode : 'review';
-  const pid = d.pid ? String(d.pid).slice(0, 200) : null;
+  const pidRaw = d.pid ? String(d.pid).trim() : '';
+  if (pidRaw && !/^[A-Za-z0-9_-]{20,200}$/.test(pidRaw)) return { error: 'Invalid Google Place ID' };
+  const pid = pidRaw || null;
   const address = d.address ? String(d.address).slice(0, 300) : null;
   if (!name) return { error: 'Enter the business name' };
   if (!types.length) return { error: 'Add at least one business type' };
