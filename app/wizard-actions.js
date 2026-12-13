@@ -44,7 +44,7 @@ export async function uploadLogo(formData) {
   const file = formData.get('file');
   if (!file || typeof file === 'string') return { error: 'No file' };
   if (!/^image\/(png|jpeg)$/.test(file.type)) return { error: 'Use a PNG or JPG file' };
-  if (file.size > 900 * 1024) return { error: 'Logo is too large' };
+  if (file.size > 2 * 1024 * 1024) return { error: 'Logo must be 2MB or smaller' };
   const { data: b } = await sb.from('businesses').select('id').eq('id', id).maybeSingle();
   if (!b) return { error: 'Business not found' };
   const admin = supabaseAdmin();

@@ -40,7 +40,7 @@ export default function EditForm({ initial, tabs, startTab, baseUrl, googleOn, c
   function pickLogo(e) {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     if (!/^image\/(png|jpe?g|svg\+xml)$/.test(f.type)) return say('Use a PNG, JPG or SVG file');
-    if (f.size > 2 * 1024 * 1024) return say('Logo must be 2MB or smaller');
+    if (f.size > 2 * 1024 * 1024) return say('This logo is larger than 2MB. Please choose a file up to 2MB.');
     const url = URL.createObjectURL(f), im = new Image();
     im.onload = async () => {
       const s = Math.min(1, 240 / Math.max(im.width || 240, im.height || 240)), c = document.createElement('canvas');
