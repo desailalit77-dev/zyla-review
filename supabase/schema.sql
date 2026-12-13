@@ -88,3 +88,8 @@ create policy pay_admin_write on public.payments for all using (public.is_admin(
 -- (replace the email):
 -- insert into public.profiles (id, name, email, role)
 -- select id, 'Lalit Desai', email, 'admin' from auth.users where email = 'YOUR_EMAIL';
+
+-- ===== Add-business wizard (run this block once on an existing project) =====
+alter table public.businesses add column if not exists mode text not null default 'review' check (mode in ('review','card','catalog'));
+alter table public.businesses alter column expires_at set default (current_date + 3);
+insert into storage.buckets (id, name, public) values ('logos', 'logos', true) on conflict (id) do nothing;
