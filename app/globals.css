@@ -85,14 +85,15 @@ a.btn{text-decoration:none;text-align:center}
 .pgh{background:none;border:0;color:#1b1830;padding:4px 8px;cursor:pointer;font-weight:600}
 .pbtn{display:block;width:100%;border-radius:10px;padding:11px;font-weight:600;margin-top:10px;cursor:pointer;font-size:14px}
 .ppri{background:#6d4cff;color:#fff;border:0}.psec{background:#fff;color:#1b1830;border:1px solid #d9d6ea}
-.cdw{max-width:440px;margin:0 auto;min-height:100vh;background:#fff;box-shadow:0 0 30px rgba(0,0,0,.15);display:flex;flex-direction:column;color:#1b1830}
-.cdh{padding:18px 16px 30px;color:#fff;display:flex;gap:12px;align-items:center}
-.cdb{flex:1;background:#fff;border-radius:22px 22px 0 0;margin-top:-16px;padding:16px;color:#1b1830}
-.cdg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 6px;margin-top:16px}
-.cdi{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:#1b1830;font-size:12px;text-align:center;background:none;border:0}
+.cdw{max-width:605px;margin:0 auto;min-height:100vh;background:#fff;box-shadow:0 0 30px rgba(0,0,0,.15);display:flex;flex-direction:column;color:#1b1830}
+.cardbg{min-height:100vh;background:#dde5ee}
+.cdh{padding:26px 22px 44px;color:#fff;display:flex;gap:18px;align-items:center}
+.cdb{flex:1;background:#fff;border-radius:34px 34px 0 0;margin-top:-26px;padding:20px 20px 0;color:#1b1830}
+.cdg{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 6px;margin-top:26px}
+.cdi{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:#1b1830;font-size:15px;text-align:center;background:none;border:0;cursor:pointer;font-family:inherit}
 .cdi i{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:22px;color:#fff}
-.cdf{position:sticky;bottom:0;display:flex;justify-content:space-around;padding:12px 8px;color:#fff}
-.cdf a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;text-decoration:none;font-size:11px}
+.cdf{position:sticky;bottom:0;padding:12px 8px 10px;color:#fff;text-align:center;border-radius:28px 28px 0 0}.cdfi{display:flex;justify-content:space-around}
+.cdf a,.cdf .cdfi button{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-decoration:none;font-size:13px;background:none;border:0;cursor:pointer;font-family:inherit}
 .ci{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px dashed #e5e0e2}
 .ci .im{width:84px;height:84px;border-radius:12px;background:#f1f1f3;display:grid;place-items:center;font-size:26px;color:#9ca3af;flex:none}
 .cadd{border:1px solid #d9d6ea;background:#fff;color:#1b1830;border-radius:8px;padding:6px 14px;font-weight:700;font-size:12px;margin-top:6px;cursor:pointer}
