@@ -15,7 +15,7 @@ export async function middleware(request) {
   });
   const { data: { user } } = await supabase.auth.getUser();
   const p = request.nextUrl.pathname;
-  const open = p.startsWith('/login') || p.startsWith('/r/') || p.startsWith('/noaccess');
+  const open = ['/login', '/r/', '/c/', '/catalog/', '/noaccess'].some((x) => p.startsWith(x));
   if (!user && !open) return NextResponse.redirect(new URL('/login', request.url));
   if (user && p.startsWith('/login')) return NextResponse.redirect(new URL('/', request.url));
   return response;

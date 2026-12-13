@@ -1,18 +1,15 @@
-import { notFound } from 'next/navigation';
-import { supabaseAdmin } from '../../../lib/supabase/admin';
+import { redirect } from 'next/navigation';
+import { getPublicBiz } from '../../../lib/public-data';
+import PublicReview from '../../../components/PublicReview';
 
 export const dynamic = 'force-dynamic';
+const host = () => { try { return new URL(process.env.NEXT_PUBLIC_BASE_URL).host; } catch (e) { return 'review.zyladigital.in'; } };
 
-export default async function PublicReview({ params }) {
-  const { data: b } = await supabaseAdmin().from('businesses').select('name, category, logo_url, status').eq('slug', params.slug).single();
-  if (!b || b.status === 'inactive') notFound();
-  return (
-    <main style={{ maxWidth: 420, textAlign: 'center', marginTop: 40 }}>
-      <div className="panel">
-        <h2 style={{ margin: '0 0 4px' }}>{b.name}</h2>
-        <p className="mu">{b.category}</p>
-        <p>The AI review page is built in the next step.</p>
-      </div>
-    </main>
-  );
+export async function generateMetadata({ params }) { const b = await getPublicBiz(params.slug); return { title: 'Review ' + b.name }; }
+
+export default async function Page({ params }) {
+  const b = await getPublicBiz(params.slug);
+  if (b.mode === 'catalog') redirect('/catalog/' + b.slug);
+  if (b.mode === 'card') redirect('/c/' + b.slug);
+  return <PublicReview b={b} host={host()} />;
 }
