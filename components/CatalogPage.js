@@ -43,7 +43,7 @@ export default function CatalogPage({ b, host }) {
     <div className="cdw">
       <div style={{ background: dark, color: '#fff', padding: '14px 16px 16px', borderRadius: '0 0 22px 22px' }}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <Link href={'/c/' + b.slug} className="cback">Back</Link>
+          <Link href={'/' + b.slug + '/card'} className="cback">Back</Link>
           {b.logo ? <img alt="" src={b.logo} style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'contain', background: '#fff', flex: 'none' }} />
             : <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(255,255,255,.2)', display: 'grid', placeItems: 'center', fontWeight: 700, flex: 'none' }}>{b.name[0]}</div>}
           <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontWeight: 800, fontSize: 15, textTransform: 'uppercase' }}>{b.name}</div>{p.addr && <div style={{ fontSize: 11, opacity: 0.85 }}>📍 {p.addr}</div>}</div>

@@ -2,6 +2,7 @@
 import { getMe, can } from '../lib/auth';
 import { supabaseAdmin } from '../lib/supabase/admin';
 
+const RESERVED = new Set(['login','logout','employees','businesses','api','auth','r','c','catalog','noaccess','admin','dashboard','_next','favicon.ico']);
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'business';
 
 export async function saveBusiness(d) {
@@ -24,7 +25,7 @@ export async function saveBusiness(d) {
   const admin = supabaseAdmin();
   const base = slugify(name);
   for (let n = 1; n < 20; n++) {
-    const slug = n === 1 ? base : base + '-' + n;
+    const slug = n === 1 && !RESERVED.has(base) ? base : base + '-' + (n === 1 ? 2 : n);
     const { data: taken } = await admin.from('businesses').select('id').eq('slug', slug).maybeSingle();
     if (taken) continue;
     const { data, error } = await sb.from('businesses').insert({ ...row, owner: me.id, slug }).select('id,slug').single();

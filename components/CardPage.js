@@ -22,7 +22,7 @@ export default function CardPage({ b, host }) {
         <p style={{ textAlign: 'center', color: '#555', fontSize: 13, margin: '6px 0 12px' }}>Thanks for visiting {b.name}! Connect with us, share your experience, and stay updated.</p>
         <div style={{ background: '#fde8ef', color: '#b0124f', borderRadius: 999, textAlign: 'center', padding: 6, fontSize: 12 }}>🕓 {p.hrs}</div>
         <div className="cdg">
-          {b.mode !== 'card' || b.pid ? lnk('/r/' + b.slug, '⭐', 'Review us', '#4c6ef5') : null}
+          {b.mode !== 'card' || b.pid ? lnk('/' + b.slug, '⭐', 'Review us', '#4c6ef5') : null}
           {ext(upi, '₹', 'Pay now', '#16a34a')}
           {ext(normUrl(p.ig), '📷', 'Instagram', 'linear-gradient(45deg,#f9a825,#e1306c,#833ab4)')}
           {ext(normUrl(p.fb), 'f', 'Facebook', '#1877f2')}

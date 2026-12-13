@@ -7,7 +7,7 @@ import { qrDots, downloadSticker } from '../lib/sticker';
 const STEPS = ['Business info', 'Save', 'Upload logo', 'Confirm'];
 
 function links(base, b) {
-  const review = base + '/r/' + b.slug, card = base + '/c/' + b.slug, catalog = base + '/catalog/' + b.slug;
+  const review = base + '/' + b.slug, card = base + '/' + b.slug + '/card', catalog = base + '/catalog/' + b.slug;
   return { review, card, catalog, main: b.mode === 'catalog' ? catalog : b.mode === 'card' ? card : review };
 }
 function shareMsg(base, b) {
