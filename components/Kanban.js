@@ -3,6 +3,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { setLead, saveNote, deleteBusiness, upgradePlan } from '../app/actions';
 import { createOrder, verifyPayment } from '../app/pay-actions';
+import { downloadSticker } from '../lib/sticker';
 import { PLANS, PARTNER_DISCOUNT, quote } from '../lib/plans';
 
 const COLS = [['demo', 'Demo showed', '👁'], ['call', 'Call', '📞'], ['int', 'Interested on call?', '❓'], ['not', 'Not interested', '✕']];
@@ -69,7 +70,7 @@ export default function Kanban({ items, canMove, canDelete, canPay, baseUrl, raz
                       <div className="lf">
                         <button className="btn ghost sm" onClick={() => copy(baseUrl + '/' + b.slug, 'Review link copied')}>Copy URL</button>
                         <button className="btn ghost sm" aria-label="Edit business" onClick={() => router.push('/businesses/' + b.id + '/edit')}>✎</button>
-                        <Menu b={b} canMove={canMove} canPay={canPay} canDelete={canDelete} onNote={() => setModal({ type: 'note', b })} onUp={() => setModal({ type: 'up', b })} onNot={() => move(b.id, 'not')} onDel={() => setModal({ type: 'del', b })} />
+                        <Menu b={b} baseUrl={baseUrl} canMove={canMove} canPay={canPay} canDelete={canDelete} onNote={() => setModal({ type: 'note', b })} onUp={() => setModal({ type: 'up', b })} onNot={() => move(b.id, 'not')} onDel={() => setModal({ type: 'del', b })} />
                         {canMove && <button className="btn sm" style={{ marginLeft: 'auto' }} onClick={() => next(b)}>{b.lead === 'int' ? 'Upgrade ›' : b.lead === 'not' ? 'Reopen' : 'Next ›'}</button>}
                       </div>
                     </div>
@@ -88,13 +89,15 @@ export default function Kanban({ items, canMove, canDelete, canPay, baseUrl, raz
   );
 }
 
-function Menu({ b, canMove, canPay, canDelete, onNote, onUp, onNot, onDel }) {
+function Menu({ b, baseUrl, canMove, canPay, canDelete, onNote, onUp, onNot, onDel }) {
+  const sticker = () => { const main = b.mode === 'catalog' ? baseUrl + '/catalog/' + b.slug : b.mode === 'card' ? baseUrl + '/' + b.slug + '/card' : baseUrl + '/' + b.slug; downloadSticker({ name: b.name, slug: b.slug, link: main, baseUrl, logo: b.logo_url }); };
   const [open, setOpen] = useState(false);
   const it = (fn, label, red) => <button style={red ? { color: '#e5484d' } : null} onClick={() => { setOpen(false); fn(); }}>{label}</button>;
   return (
     <div style={{ position: 'relative' }}>
       <button className="btn ghost sm" aria-label="More options" aria-expanded={open} onClick={() => setOpen(!open)}>⋮</button>
       {open && <div className="ddm up">
+        {it(sticker, 'Download sticker')}
         {canMove && it(onNote, 'Note')}
         {canMove && it(onUp, 'Upgrade plan')}
         {canMove && b.lead !== 'not' && it(onNot, 'Move to Not interested')}
