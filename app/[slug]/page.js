@@ -13,5 +13,5 @@ export default async function Page({ params }) {
   const b = await getPublicBiz(params.slug);
   if (b.mode === 'catalog') redirect('/catalog/' + b.slug);
   if (b.mode === 'card') redirect('/' + b.slug + '/card');
-  return <PublicReview b={b} host={host()} />;
+  return <PublicReview b={b} host={host()} aiOn={!!process.env.ANTHROPIC_API_KEY} />;
 }

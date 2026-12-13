@@ -2,6 +2,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { setLead, saveNote, deleteBusiness, upgradePlan } from '../app/actions';
+import { createOrder, verifyPayment } from '../app/pay-actions';
 import { PLANS, PARTNER_DISCOUNT, quote } from '../lib/plans';
 
 const COLS = [['demo', 'Demo showed', '👁'], ['call', 'Call', '📞'], ['int', 'Interested on call?', '❓'], ['not', 'Not interested', '✕']];
@@ -12,7 +13,7 @@ const fmt = (d) => d.getDate() + ' ' + MON[d.getMonth()];
 const mob = (m) => (m.length === 10 ? m.slice(0, 5) + ' ' + m.slice(5) : m);
 const hue = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
-export default function Kanban({ items, canMove, canDelete, canPay, baseUrl }) {
+export default function Kanban({ items, canMove, canDelete, canPay, baseUrl, razorpayOn }) {
   const [list, setList] = useState(items);
   const [today, setToday] = useState(null);
   const [dragId, setDragId] = useState(null);
@@ -81,7 +82,7 @@ export default function Kanban({ items, canMove, canDelete, canPay, baseUrl }) {
       ))}
       {modal?.type === 'note' && <NoteModal b={modal.b} onClose={() => setModal(null)} onSaved={(t) => { setList((l) => l.map((x) => (x.id === modal.b.id ? { ...x, note: t } : x))); setModal(null); say('Note saved'); }} />}
       {modal?.type === 'del' && <DeleteModal b={modal.b} onClose={() => setModal(null)} onDone={() => { setList((l) => l.filter((x) => x.id !== modal.b.id)); setModal(null); say('Business deleted'); }} />}
-      {modal?.type === 'up' && <UpgradeModal b={modal.b} canPay={canPay} onClose={() => setModal(null)} onDone={() => { setList((l) => l.filter((x) => x.id !== modal.b.id)); setModal(null); say('Plan upgraded. Business is now Active'); }} />}
+      {modal?.type === 'up' && <UpgradeModal b={modal.b} canPay={canPay} razorpayOn={razorpayOn} onClose={() => setModal(null)} onDone={() => { setList((l) => l.filter((x) => x.id !== modal.b.id)); setModal(null); say('Plan upgraded. Business is now Active'); }} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
@@ -135,7 +136,7 @@ function DeleteModal({ b, onClose, onDone }) {
   );
 }
 
-function UpgradeModal({ b, canPay, onClose, onDone }) {
+function UpgradeModal({ b, canPay, razorpayOn, onClose, onDone }) {
   const [key, setKey] = useState(PLANS[0].key);
   const [step, setStep] = useState(1);
   const [err, setErr] = useState('');
@@ -165,12 +166,26 @@ function UpgradeModal({ b, canPay, onClose, onDone }) {
         <h3 style={{ margin: '0 0 4px' }}>Complete payment</h3>
         <p className="mu" style={{ margin: '0 0 12px' }}>{b.name} → {q.plan.name} (1 year)</p>
         <div className="sum"><div className="tot"><span>Amount to Pay</span><span>{inr(q.pay)}</span></div></div>
-        <p className="note">Online payment through Razorpay is added in the next step. Until then, once you receive the money (UPI, cash or bank), Super Admin or Accounts can record it here to activate the plan.</p>
-        {!canPay && <p className="err">Only Super Admin or Accounts can record a payment.</p>}
+        {razorpayOn
+          ? <p className="note">You will pay securely on Razorpay (UPI, cards, netbanking, wallets). The plan switches on after the payment is verified.</p>
+          : <p className="note">Online payment is not set up yet. Once you receive the money (UPI, cash or bank), Super Admin or Accounts can record it here to activate the plan.</p>}
         {err && <div className="err">{err}</div>}
         <div className="mact"><button className="btn ghost" onClick={() => setStep(1)}>Back</button>
-          <button className="btn" disabled={!canPay || p} onClick={() => start(async () => { const r = await upgradePlan(b.id, key); r?.error ? setErr(r.error) : onDone(); })}>Record payment received</button></div>
+          {razorpayOn && <button className="btn" disabled={p} onClick={() => start(async () => { setErr(''); const o = await createOrder(b.id, key); if (o.error) return setErr(o.error); const ok = await openRazorpay(o, b, async (res) => { const v = await verifyPayment({ businessId: b.id, planKey: key, orderId: res.razorpay_order_id, paymentId: res.razorpay_payment_id, signature: res.razorpay_signature }); v.error ? setErr(v.error) : onDone(); }, () => {}); if (!ok) setErr('Could not load the payment window. Check your internet connection.'); })}>Pay {inr(q.pay)} online</button>}
+          {canPay && <button className={razorpayOn ? 'btn ghost' : 'btn'} disabled={p} onClick={() => start(async () => { const r = await upgradePlan(b.id, key); r?.error ? setErr(r.error) : onDone(); })}>Record payment received</button>}
+        </div>
       </>)}
     </Shell>
   );
+}
+
+function openRazorpay(o, b, onSuccess, onDismiss) {
+  return new Promise((resolve) => {
+    const go = () => {
+      const rz = new window.Razorpay({ key: o.keyId, order_id: o.orderId, amount: o.amount, currency: 'INR', name: 'Zyla Review', description: o.plan + ' (1 year)', prefill: { contact: '91' + b.mobile }, notes: { business: b.name }, handler: onSuccess, modal: { ondismiss: onDismiss } });
+      rz.open(); resolve(true);
+    };
+    if (window.Razorpay) return go();
+    const sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js'; sc.onload = go; sc.onerror = () => resolve(false); document.body.appendChild(sc);
+  });
 }

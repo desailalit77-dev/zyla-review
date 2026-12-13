@@ -64,7 +64,7 @@ export default async function Dashboard({ searchParams }) {
           {TABS.map(([k, l]) => <Link key={k} href={keep(k)} className={tab === k ? 'on' : ''}>{l} ({all.filter(FILTER[k]).length})</Link>)}
         </div>
         {tab === 'trial' ? (
-          <Kanban items={list} canMove={admin || can(me, 'edit') || can(me, 'payment')} canDelete={admin} canPay={admin || can(me, 'payment')} baseUrl={process.env.NEXT_PUBLIC_BASE_URL || ''} />
+          <Kanban items={list} canMove={admin || can(me, 'edit') || can(me, 'payment')} canDelete={admin} canPay={admin || can(me, 'payment')} baseUrl={process.env.NEXT_PUBLIC_BASE_URL || ''} razorpayOn={!!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET)} />
         ) : (<>
           {list.length === 0 && <div className="panel mu">No businesses here yet.</div>}
           <div className="grid">

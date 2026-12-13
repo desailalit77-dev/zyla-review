@@ -1,9 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { pubServices, genReview } from '../lib/review-text';
 import { hue, normUrl } from '../lib/public-data-client';
 
-export default function PublicReview({ b, host }) {
+export default function PublicReview({ b, host, aiOn }) {
   const rs = b.rs || {};
   const all = pubServices(b);
   const [stars, setStars] = useState(5);
@@ -14,7 +14,26 @@ export default function PublicReview({ b, host }) {
   const [edit, setEdit] = useState(false);
   const [custom, setCustom] = useState(null); // user-edited text
   const [toast, setToast] = useState('');
-  const draft = genReview(b, { stars, lang, sel, all, v });
+  const tplDraft = genReview(b, { stars, lang, sel, all, v });
+  const [ai, setAi] = useState({ key: '', text: '' });
+  const [loading, setLoading] = useState(false);
+  const aiKey = JSON.stringify([stars, lang, sel, v]);
+  const seq = useRef(0);
+  useEffect(() => {
+    if (!aiOn || custom !== null) return;
+    const my = ++seq.current;
+    const t = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const r = await fetch('/api/review-draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: b.slug, stars, lang, services: sel.map((k) => all[k]) }) });
+        const j = await r.json();
+        if (my === seq.current && j.text) setAi({ key: aiKey, text: j.text });
+      } catch (e) {}
+      if (my === seq.current) setLoading(false);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [aiKey, aiOn, custom]); // eslint-disable-line
+  const draft = aiOn && ai.key === aiKey && ai.text ? ai.text : tplDraft;
   const txt = custom ?? draft;
   const reset = () => { setCustom(null); setEdit(false); setV(0); };
   const say = (t) => { setToast(t); clearTimeout(say.t); say.t = setTimeout(() => setToast(''), 2400); };
@@ -50,7 +69,7 @@ export default function PublicReview({ b, host }) {
         </div>
         <div className="plb">Your review</div>
         {edit ? <textarea className="pbox" style={{ width: '100%', border: 0, font: 'inherit' }} rows={7} aria-label="Edit your review" value={txt} onChange={(e) => setCustom(e.target.value)} autoFocus />
-          : <div className="pbox">{txt}</div>}
+          : <div className="pbox" aria-busy={loading}>{txt}{loading && <span style={{ color: '#6c6890', fontSize: 11 }}>{'\n'}Writing a new draft…</span>}</div>}
         <p style={{ fontSize: 11, color: '#6c6890', margin: '6px 0 0' }}>This is a starting point. Change it so it describes your own visit before you post.</p>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
           <span style={{ fontSize: 12 }}>{rs.stars === 'off' ? '' : stars + ' ★'}</span>
