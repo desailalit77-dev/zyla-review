@@ -16,7 +16,7 @@ export default function ProfileModal({ name, email }) {
   const say = (t) => { setMsg(t); clearTimeout(say.t); say.t = setTimeout(() => setMsg(''), 2600); };
   async function saveName() { const r = await updateName(nm); if (r.error) return say(r.error); say('Name updated'); router.refresh(); }
   async function savePw() {
-    if (p1.length < 6) return say('Use 6 or more characters');
+    if (p1.length < 10) return say('Use 10 or more characters');
     if (p1 !== p2) return say('Passwords do not match');
     const { error } = await supabaseBrowser().auth.updateUser({ password: p1 });
     if (error) return say(error.message); setP1(''); setP2(''); say('Password changed');

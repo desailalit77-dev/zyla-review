@@ -9,7 +9,9 @@ const LEADS = ['demo', 'call', 'int', 'not'];
 export async function setLead(id, lead) {
   const { sb, me } = await getMe();
   if (!LEADS.includes(lead) || !(can(me, 'all') || can(me, 'edit') || can(me, 'payment'))) return { error: 'Not allowed' };
-  const { error } = await sb.from('businesses').update({ lead }).eq('id', id);
+  const { data: vis } = await sb.from('businesses').select('id').eq('id', id).maybeSingle(); // RLS: only your own (admin: all)
+  if (!vis) return { error: 'Business not found' };
+  const { error } = await supabaseAdmin().from('businesses').update({ lead }).eq('id', id);
   revalidatePath('/');
   return error ? { error: error.message } : { ok: true };
 }
@@ -17,7 +19,9 @@ export async function setLead(id, lead) {
 export async function saveNote(id, note) {
   const { sb, me } = await getMe();
   if (!(can(me, 'all') || can(me, 'edit'))) return { error: 'Not allowed' };
-  const { error } = await sb.from('businesses').update({ note: String(note || '').slice(0, 2000) }).eq('id', id);
+  const { data: vis } = await sb.from('businesses').select('id').eq('id', id).maybeSingle();
+  if (!vis) return { error: 'Business not found' };
+  const { error } = await supabaseAdmin().from('businesses').update({ note: String(note || '').slice(0, 2000) }).eq('id', id);
   revalidatePath('/');
   return error ? { error: error.message } : { ok: true };
 }

@@ -42,8 +42,13 @@ export async function verifyPayment({ businessId, planKey, orderId, paymentId, s
   if (dup) return { ok: true };
   // Check with Razorpay that this order really was paid for the amount we expect.
   const r = await fetch('https://api.razorpay.com/v1/payments/' + encodeURIComponent(paymentId), { headers: { Authorization: 'Basic ' + Buffer.from(keyId() + ':' + keySecret()).toString('base64') } });
-  const pay = await r.json();
-  if (!r.ok || pay.order_id !== orderId || !['captured', 'authorized'].includes(pay.status) || pay.amount !== q.pay * 100) return { error: 'Payment amount did not match. Contact support with payment id ' + paymentId };
+  let pay = await r.json();
+  if (r.ok && pay.status === 'authorized' && pay.order_id === orderId && pay.amount === q.pay * 100) {
+    // Manual-capture accounts: capture it now so the money is really ours before we activate anything.
+    const c = await fetch('https://api.razorpay.com/v1/payments/' + encodeURIComponent(paymentId) + '/capture', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + Buffer.from(keyId() + ':' + keySecret()).toString('base64') }, body: JSON.stringify({ amount: pay.amount, currency: 'INR' }) });
+    if (c.ok) pay = await c.json();
+  }
+  if (!r.ok || pay.order_id !== orderId || pay.status !== 'captured' || pay.amount !== q.pay * 100 || pay.notes?.business_id !== businessId || pay.notes?.plan !== planKey) return { error: 'Payment amount did not match. Contact support with payment id ' + paymentId };
   const exp = new Date(); exp.setFullYear(exp.getFullYear() + 1);
   await admin.from('businesses').update({ status: 'active', plan_type: q.plan.name, amount: q.pay, expires_at: exp.toISOString().slice(0, 10) }).eq('id', businessId);
   await admin.from('payments').insert({ business_id: businessId, business_name: b.name, plan: q.plan.name, amount: q.pay, coupon: 'PARTNER' + PARTNER_DISCOUNT, billing: 'Yearly', status: 'Success', gateway_ref: paymentId });

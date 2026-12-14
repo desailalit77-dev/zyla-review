@@ -1,4 +1,5 @@
-export default function NoAccess({ searchParams }) {
+export default async function NoAccess({ searchParams: sp0 }) {
+  const searchParams = (await sp0) || {};
   return (
     <main style={{ maxWidth: 520, marginTop: 80 }}>
       <div className="panel">

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getBaseUrl } from '../lib/base-url';
 import { Suspense } from 'react';
+import { effStatus } from '../lib/expiry';
 import { getMe, can } from '../lib/auth';
 import Nav from './nav';
 import Kanban from '../components/Kanban';
@@ -27,9 +28,10 @@ const STATUS_LABEL = { trial: 'Free trial', active: 'Active', trialexp: 'Trial e
 
 export default async function Dashboard({ searchParams }) {
   const { sb, me } = await getMe();
-  const sp = searchParams || {};
+  const sp = (await searchParams) || {};
   const tab = FILTER[sp.tab] ? sp.tab : 'active';
-  const { data: raw = [] } = await sb.from('businesses').select('*').order('created_at', { ascending: false });
+  const { data: raw0 = [] } = await sb.from('businesses').select('*').order('created_at', { ascending: false });
+  const raw = raw0.map((b) => ({ ...b, status: effStatus(b) })); // trial/paid expiry follows the expiry date automatically
   const admin = can(me, 'all');
   let employees = [];
   if (admin) employees = (await sb.from('profiles').select('id,name,active').eq('active', true).order('name')).data || [];

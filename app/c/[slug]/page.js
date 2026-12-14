@@ -1,2 +1,2 @@
 import { redirect } from 'next/navigation';
-export default function Page({ params }) { redirect('/' + params.slug + '/card'); }
+export default async function Page({ params }) { const { slug } = await params; redirect('/' + slug + '/card'); }

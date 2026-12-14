@@ -9,7 +9,8 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
-export default async function EditPage({ params, searchParams }) {
+export default async function EditPage({ params: p0, searchParams: sp0 }) {
+  const params = await p0, searchParams = (await sp0) || {};
   const { sb, me } = await getMe();
   if (!/^[0-9a-f-]{36}$/.test(params.id)) notFound();
   const { data: b } = await sb.from('businesses').select('*').eq('id', params.id).maybeSingle();

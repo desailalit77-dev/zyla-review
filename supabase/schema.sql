@@ -109,3 +109,19 @@ alter table public.profiles add column if not exists wa_enabled boolean not null
 alter table public.profiles add column if not exists wa_number text;
 alter table public.profiles add column if not exists wa_demo text;
 alter table public.profiles add column if not exists wa_up text;
+
+-- ===== Security hardening (run once) =====
+-- All writes now go through the app's server actions (service role). Logged-in users can only READ, and only
+-- while their profile is active. This stops an employee from editing plan/expiry/status/owner straight through
+-- the Supabase API with the public anon key.
+revoke insert, update, delete on public.profiles, public.businesses, public.payments from authenticated;
+grant select on public.profiles, public.businesses, public.payments to authenticated;
+
+drop policy if exists biz_read on public.businesses;
+create policy biz_read on public.businesses for select
+  using (public.is_admin() or (owner = auth.uid() and public.has_role(array['sales','support','delivery','accounts'])));
+drop policy if exists biz_insert on public.businesses;
+drop policy if exists biz_update on public.businesses;
+drop policy if exists biz_delete on public.businesses;
+drop policy if exists profiles_admin_write on public.profiles;
+drop policy if exists pay_admin_write on public.payments;

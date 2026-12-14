@@ -2,7 +2,7 @@
 import { getMe, can } from '../lib/auth';
 import { supabaseAdmin } from '../lib/supabase/admin';
 
-const RESERVED = new Set(['login','logout','employees','businesses','api','auth','r','c','catalog','noaccess','admin','dashboard','_next','favicon.ico']);
+const RESERVED = new Set(['login','logout','employees','businesses','api','auth','r','c','catalog','noaccess','payments','whatsapp','expired','terms','privacy','refund','admin','dashboard','_next','favicon.ico']);
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'business';
 
 export async function saveBusiness(d) {
@@ -21,7 +21,9 @@ export async function saveBusiness(d) {
   if (mobile.length < 10) return { error: 'Enter a 10-digit mobile number' };
   const row = { name, mobile, category: types.join(', '), place_id: pid, address, mode };
   if (d.id) {
-    const { data, error } = await sb.from('businesses').update(row).eq('id', d.id).select('id,slug').single();
+    const { data: vis } = await sb.from('businesses').select('id').eq('id', d.id).maybeSingle(); // RLS: your own business only
+    if (!vis) return { error: 'Business not found' };
+    const { data, error } = await supabaseAdmin().from('businesses').update(row).eq('id', d.id).select('id,slug').single();
     return error ? { error: error.message } : { id: data.id, slug: data.slug };
   }
   const admin = supabaseAdmin();
@@ -30,7 +32,7 @@ export async function saveBusiness(d) {
     const slug = n === 1 && !RESERVED.has(base) ? base : base + '-' + (n === 1 ? 2 : n);
     const { data: taken } = await admin.from('businesses').select('id').eq('slug', slug).maybeSingle();
     if (taken) continue;
-    const { data, error } = await sb.from('businesses').insert({ ...row, owner: me.id, slug }).select('id,slug').single();
+    const { data, error } = await admin.from('businesses').insert({ ...row, owner: me.id, slug }).select('id,slug').single();
     if (!error) return { id: data.id, slug: data.slug };
     if (error.code !== '23505') return { error: error.message };
   }
