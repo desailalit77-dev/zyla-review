@@ -7,7 +7,6 @@ import { PLAN_TYPES, LANG_OPTS, PF } from '../lib/edit-config';
 import { pubServices } from '../lib/review-text';
 import { downloadSticker } from '../lib/sticker';
 import { reviewLink } from '../lib/qr-link';
-import TypePicker from './TypePicker';
 
 function Field({ label, hint, children }) { return <><label className="el">{label}</label>{children}{hint && <p className="wh">{hint}</p>}</>; }
 
@@ -118,7 +117,9 @@ export default function EditForm({ initial, tabs, startTab, baseUrl, googleOn, c
             {E.logo_url && canCreate && <button className="btn ghost" onClick={async () => { await removeLogo(E.id); set('logo_url', ''); }}>Remove</button>}
           </div>
           <p className="wh">PNG, JPG or SVG. Max 2MB. Logo changes are saved straight away.</p>
-          <TypePicker types={E.types} setTypes={(t) => set('types', t)} say={say} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18 }}><b style={{ fontSize: 13 }}>Business types (select up to 3)</b><span className="mu">{E.types.length}/3</span></div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>{E.types.map((t) => <span key={t} className="tag" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', padding: '4px 10px', color: 'var(--pri)' }}>{t}<button aria-label={'Remove ' + t} onClick={() => set('types', E.types.filter((x) => x !== t))} style={{ border: 0, background: 'none', color: 'var(--mu)', padding: 0, cursor: 'pointer' }}>✕</button></span>)}</div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}><input className="field" placeholder="Add custom business type..." aria-label="Custom business type" value={newType} onChange={(e) => setNewType(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addType())} /><button className="btn ghost" aria-label="Add type" onClick={addType}>+</button></div>
         </>}
         {tab === 'google' && <>
           <h3 style={{ margin: 0 }}>Google Business</h3>
