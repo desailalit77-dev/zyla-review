@@ -6,6 +6,7 @@ import { uploadLogo, removeLogo } from '../app/wizard-actions';
 import { PLAN_TYPES, LANG_OPTS, PF } from '../lib/edit-config';
 import { pubServices } from '../lib/review-text';
 import { downloadSticker } from '../lib/sticker';
+import { reviewLink } from '../lib/qr-link';
 
 function Field({ label, hint, children }) { return <><label className="el">{label}</label>{children}{hint && <p className="wh">{hint}</p>}</>; }
 
@@ -179,7 +180,7 @@ export default function EditForm({ initial, tabs, startTab, baseUrl, googleOn, c
       </div>
       <div style={{ maxWidth: 720, display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>
         <a className="btn ghost" href={'/' + initial.slug} target="_blank" rel="noopener noreferrer">Open public page</a>
-        <button className="btn ghost" onClick={() => { const m = initial.mode, l = m === 'catalog' ? baseUrl + '/catalog/' + initial.slug : m === 'card' ? baseUrl + '/' + initial.slug + '/card' : baseUrl + '/' + initial.slug; downloadSticker({ name: initial.name, slug: initial.slug, link: l, baseUrl, logo: initial.logo_url }).then(() => say('Sticker downloaded')); }}>Download sticker</button>
+        <button className="btn ghost" onClick={() => { downloadSticker({ name: initial.name, slug: initial.slug, link: reviewLink(baseUrl, initial), baseUrl, logo: initial.logo_url }).then(() => say('Sticker downloaded')); }}>Download sticker</button>
         <button className="btn" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save changes'}</button>
       </div>
       {json !== null && <div className="mw" onMouseDown={(e) => e.target === e.currentTarget && setJson(null)}><div className="panel mbox"><h3>Advanced JSON</h3><p className="wh" style={{ margin: '0 0 8px' }}>Edit the review page settings as JSON. Unknown keys are ignored.</p><textarea className="field" aria-label="Settings JSON" rows={14} value={json} onChange={(e) => setJson(e.target.value)} style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 12 }} /><div className="mact"><button className="btn ghost" onClick={() => setJson(null)}>Cancel</button><button className="btn" onClick={applyJson}>Apply</button></div></div></div>}

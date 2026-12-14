@@ -4,12 +4,13 @@ import { useRouter } from 'next/navigation';
 import { saveBusiness, uploadLogo, removeLogo } from '../app/wizard-actions';
 import { qrDots, downloadSticker } from '../lib/sticker';
 import { fillTemplate, DEMO_DEF } from '../lib/templates';
+import { reviewLink } from '../lib/qr-link';
 
 const STEPS = ['Business info', 'Save', 'Upload logo', 'Confirm'];
 
 function links(base, b) {
   const review = base + '/' + b.slug, card = base + '/' + b.slug + '/card', catalog = base + '/catalog/' + b.slug;
-  return { review, card, catalog, main: b.mode === 'catalog' ? catalog : b.mode === 'card' ? card : review };
+  return { review, card, catalog, qr: reviewLink(base, b), main: b.mode === 'catalog' ? catalog : b.mode === 'card' ? card : review };
 }
 function shareMsg(base, b, tpl, name) {
   const l = links(base, b);
@@ -118,7 +119,7 @@ export default function Wizard({ baseUrl, googleOn, demoTemplate }) {
   const L = biz ? links(baseUrl, { ...biz, mode: mode || 'review' }) : null;
   const msg = biz ? shareMsg(baseUrl, { ...biz, mode: mode || 'review' }, demoTemplate, name) : '';
   useEffect(() => {
-    if (step === 4 && qrRef.current && L) { try { qrDots(qrRef.current.getContext('2d'), L.main, 0, 0, 360); } catch (e) {} }
+    if (step === 4 && qrRef.current && L) { try { qrDots(qrRef.current.getContext('2d'), L.qr, 0, 0, 360); } catch (e) {} }
   }, [step]); // eslint-disable-line
   const copy = (t, m) => navigator.clipboard?.writeText(t).then(() => say(m), () => say(t));
   const finish = () => { router.push('/?tab=trial'); router.refresh(); };
@@ -192,15 +193,15 @@ export default function Wizard({ baseUrl, googleOn, demoTemplate }) {
           <div style={{ border: '1px solid var(--line)', background: 'var(--bg)', borderRadius: 12, padding: 12 }}>
             <b style={{ fontSize: 12 }}>Share message (copy and send to customers)</b>
             <pre className="shm">{msg}</pre>
-            <div className="acts2"><button className="btn ghost" onClick={() => copy(msg, 'Message copied')}>Copy message</button><button className="btn ghost" onClick={() => downloadSticker({ name, slug: biz.slug, link: L.main, baseUrl, logo }).then(() => say('Sticker downloaded'))}>Download sticker</button></div>
+            <div className="acts2"><button className="btn ghost" onClick={() => copy(msg, 'Message copied')}>Copy message</button><button className="btn ghost" onClick={() => downloadSticker({ name, slug: biz.slug, link: L.qr, baseUrl, logo }).then(() => say('Sticker downloaded'))}>Download sticker</button></div>
             <div style={{ textAlign: 'right', marginTop: 8 }}><a className="btn ghost" style={{ display: 'inline-block' }} href={'https://wa.me/91' + mob.replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(msg)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></div>
           </div>
           <div style={{ textAlign: 'center', marginTop: 16, border: '1px solid var(--line)', borderRadius: 14, padding: 16 }}>
             <h3 style={{ margin: 0, fontSize: 20 }}>{name}</h3>
             <p style={{ color: 'var(--mu)', margin: '2px 0 12px' }}>Scan to leave a review</p>
             <div style={{ background: 'var(--bg)', borderRadius: 14, padding: 16 }}><canvas ref={qrRef} width={360} height={360} style={{ width: 180, height: 180, background: '#fff', borderRadius: 6 }} aria-label="QR code for the review page" /></div>
-            <div className="url" style={{ marginTop: 12 }}><span>{L.main}</span><button className="btn ghost" aria-label="Copy link" onClick={() => copy(L.main, 'Link copied')} style={{ padding: '4px 10px' }}>Copy</button></div>
-            <a className="btn ghost" style={{ display: 'block', marginTop: 10 }} href={L.main} target="_blank" rel="noopener noreferrer">Open review page</a>
+            <div className="url" style={{ marginTop: 12 }}><span>{L.qr}</span><button className="btn ghost" aria-label="Copy link" onClick={() => copy(L.qr, 'Link copied')} style={{ padding: '4px 10px' }}>Copy</button></div>
+            <a className="btn ghost" style={{ display: 'block', marginTop: 10 }} href={L.qr} target="_blank" rel="noopener noreferrer">Open review page</a>
           </div>
           <button className="btn" style={{ width: '100%', marginTop: 16, padding: 12 }} onClick={finish}>Go to dashboard</button>
         </>)}
