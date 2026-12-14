@@ -5,6 +5,7 @@ import { saveBusiness, uploadLogo, removeLogo } from '../app/wizard-actions';
 import { qrDots, downloadSticker } from '../lib/sticker';
 import { fillTemplate, DEMO_DEF } from '../lib/templates';
 import { reviewLink } from '../lib/qr-link';
+import TypePicker from './TypePicker';
 
 const STEPS = ['Business info', 'Save', 'Upload logo', 'Confirm'];
 
@@ -157,15 +158,7 @@ export default function Wizard({ baseUrl, googleOn, demoTemplate }) {
           <label className="wl" htmlFor="wN">Business name</label>
           <input id="wN" className="field" value={name} onChange={(e) => setName(e.target.value)} />
           <p className="wh">You can shorten or edit the name if it is too long.</p>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18 }}><b>Business types (up to 3)</b><span style={{ color: 'var(--mu)' }}>{types.length}/3</span></div>
-          {det.length > 0 && <div className="detbox"><small style={{ color: 'var(--pri)', fontWeight: 600 }}>Detected categories</small><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
-            {det.map((t) => { const on = types.includes(t); return <button key={t} type="button" className={'chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => togType(t)}>{on ? '✓ ' : ''}{t}</button>; })}</div></div>}
-          <div style={{ marginTop: 10 }}>{adding
-            ? <div style={{ display: 'flex', gap: 8 }}><input className="field" autoFocus placeholder="e.g. Salon" aria-label="Custom business type" value={newType} onChange={(e) => setNewType(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addType()} /><button className="btn" onClick={addType}>Add</button><button className="btn ghost" onClick={() => setAdding(false)}>Cancel</button></div>
-            : <button className="btn ghost" disabled={types.length >= 3} onClick={() => setAdding(true)}>+ Add custom type</button>}</div>
-          <p className="wh">Do not see your category? Add a custom business type.</p>
-          {types.length > 0 && <><p className="wh" style={{ marginTop: 10 }}>Selected types:</p><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
-            {types.map((t) => <span key={t} className="tag" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', padding: '4px 10px', color: 'var(--pri)' }}>{t}<button aria-label={'Remove ' + t} onClick={() => setTypes(types.filter((x) => x !== t))} style={{ border: 0, background: 'none', color: 'var(--mu)', padding: 0, cursor: 'pointer' }}>✕</button></span>)}</div></>}
+          <TypePicker types={types} setTypes={setTypes} det={det} say={say} />
           <label className="wl" htmlFor="wM">Mobile number</label>
           <input id="wM" className="field" inputMode="tel" placeholder="Enter your mobile number" value={mob} onChange={(e) => setMob(e.target.value)} />
           <p className="wh">Contact number for this business</p>
